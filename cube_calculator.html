@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丸18比賽報名費試算工具 | Competition Fee Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .calculator-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            color: #1e293b;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .header h1 .en-title {
+            font-size: 16px;
+            color: #64748b;
+            display: block;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .btn {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .participant-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #475569;
+            margin: 0;
+        }
+        .card-title .base-fee {
+            color: #059669;
+            font-size: 14px;
+            margin-left: 8px;
+            background-color: #ecfdf5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .event-item {
+            position: relative;
+        }
+        .event-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .event-label {
+            display: block;
+            text-align: center;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px 6px;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .event-label .price {
+            display: block;
+            font-size: 13px;
+            margin-top: 6px;
+            color: #94a3b8;
+        }
+        /* Selected State */
+        .event-item input[type="checkbox"]:checked + .event-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .event-item input[type="checkbox"]:checked + .event-label .price {
+            color: #3b82f6;
+        }
+        .summary-box {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #166534;
+        }
+        .summary-title .en-subtitle {
+            font-size: 14px;
+            color: #15803d;
+            display: block;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .summary-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: #15803d;
+        }
+        .footer-info {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <div class="header">
+        <h1>
+            丸18報名費試算工具
+            <span class="en-title">Competition Fee Calculator</span>
+        </h1>
+        <button class="btn btn-primary" onclick="addParticipant()">+ 新增報名者 <br> Add Competitor</button>
+    </div>
+
+    <div id="participants-list">
+        <!-- 報名者卡片會動態插入至此 -->
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-title">
+            總計報名金額
+            <span class="en-subtitle">Grand Total</span>
+        </div>
+        <div class="summary-price">NT$ <span id="grand-total">0</span></div>
+    </div>
+    
+    <div class="footer-info">
+        基本費 $550/人，各項目費用依選擇加計。<br>
+        Base fee is $550 per competitor. Event fees are added based on your selections.
+    </div>
+</div>
+
+<script>
+    // 競賽項目數據 (包含雙語及您指定的名稱)
+    const eventsData = [
+        { id: '3x3', name: '3x3', price: 0 },
+        { id: '2x2', name: '2x2', price: 30 },
+        { id: '4x4', name: '4x4', price: 40 },
+        { id: '5x5', name: '5x5', price: 50 },
+        { id: '6x6', name: '6x6', price: 70 },
+        { id: '7x7', name: '7x7', price: 70 },
+        { id: '3x3oh', name: '3x3OH 單手', price: 30 },
+        { id: '3x3bf', name: '3x3盲解<br>(3x3 BLD)', price: 60 },
+        { id: 'pyra', name: 'Pyra金字塔', price: 30 },
+        { id: 'skewb', name: 'Skewb斜轉', price: 30 },
+        { id: 'mega', name: 'Mega五魔', price: 50 }
+    ];
+
+    const baseFee = 550;
+    let participantCount = 0;
+    let idCounter = 0;
+
+    // 建立報名者卡片的 HTML 結構
+    function createParticipantNode(id, displayIndex) {
+        const card = document.createElement('div');
+        card.className = 'participant-card';
+        card.id = `participant-${id}`;
+
+        // 卡片頭部
+        const cardHeader = document.createElement('div');
+        cardHeader.className = 'card-header';
+        
+        const title = document.createElement('h3');
+        title.className = 'card-title';
+        title.innerHTML = `報名者 / Competitor <span class="index-num">${displayIndex}</span> <span class="base-fee">基本費 / Base Fee $${baseFee}</span>`;
+        cardHeader.appendChild(title);
+
+        // 刪除按鈕 (第一個人預設隱藏)
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-danger remove-btn';
+        deleteBtn.innerText = '刪除 / Remove';
+        deleteBtn.onclick = () => removeParticipant(id);
+        if (displayIndex === 1) {
+            deleteBtn.style.display = 'none';
+        }
+        cardHeader.appendChild(deleteBtn);
+        card.appendChild(cardHeader);
+
+        // 項目網格
+        const grid = document.createElement('div');
+        grid.className = 'grid-container';
+
+        eventsData.forEach(event => {
+            const item = document.createElement('div');
+            item.className = 'event-item';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `ev-${id}-${event.id}`;
+            checkbox.className = 'event-checkbox';
+            checkbox.dataset.price = event.price;
+            checkbox.onchange = calculateTotal;
+
+            const label = document.createElement('label');
+            label.htmlFor = `ev-${id}-${event.id}`;
+            label.className = 'event-label';
+            label.innerHTML = `${event.name} <span class="price">+$${event.price}</span>`;
+
+            item.appendChild(checkbox);
+            item.appendChild(label);
+            grid.appendChild(item);
+        });
+
+        card.appendChild(grid);
+        return card;
+    }
+
+    // 新增報名者
+    function addParticipant() {
+        participantCount++;
+        idCounter++;
+        const listContainer = document.getElementById('participants-list');
+        const newNode = createParticipantNode(idCounter, participantCount);
+        listContainer.appendChild(newNode);
+        
+        updateDeleteButtons();
+        calculateTotal();
+    }
+
+    // 刪除報名者
+    function removeParticipant(id) {
+        const targetNode = document.getElementById(`participant-${id}`);
+        if (targetNode) {
+            targetNode.remove();
+            participantCount--;
+            reindexParticipants();
+            updateDeleteButtons();
+            calculateTotal();
+        }
+    }
+
+    // 重新編排報名者序號
+    function reindexParticipants() {
+        const cards = document.querySelectorAll('.participant-card');
+        cards.forEach((card, index) => {
+            const indexSpan = card.querySelector('.index-num');
+            if (indexSpan) {
+                indexSpan.innerText = index + 1;
+            }
+        });
+    }
+
+    // 控制刪除按鈕的顯示
+    function updateDeleteButtons() {
+        const deleteButtons = document.querySelectorAll('.remove-btn');
+        if (deleteButtons.length === 1) {
+            deleteButtons[0].style.display = 'none';
+        } else {
+            deleteButtons.forEach(btn => btn.style.display = 'block');
+        }
+    }
+
+    // 計算總金額
+    function calculateTotal() {
+        const cards = document.querySelectorAll('.participant-card');
+        let total = cards.length * baseFee;
+
+        const checkedBoxes = document.querySelectorAll('.event-checkbox:checked');
+        checkedBoxes.forEach(box => {
+            total += parseInt(box.dataset.price, 10);
+        });
+
+        document.getElementById('grand-total').innerText = total.toLocaleString();
+    }
+
+    // 網頁初始化：預設帶入 1 位報名者
+    window.onload = function() {
+        addParticipant();
+    };
+</script>
+
+</body>
+</html>
